@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero">
+    <h1><i class="fas fa-heartbeat"></i> AI-Driven Patient Behavior Prediction</h1>
+    <p>Advanced Machine Learning system to predict patient behavior patterns. Make data-driven decisions with accurate predictions.</p>
+    <a href="/predict" class="btn"><i class="fas fa-play"></i> Start Prediction</a>
+</div>
+
+<!-- Features Section -->
+<div class="stats-grid mt-3">
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-brain"></i></div>
+        <div class="value">AI</div>
+        <div class="label">Machine Learning</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-chart-line"></i></div>
+        <div class="value">Real-time</div>
+        <div class="label">Predictions</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="value">Secure</div>
+        <div class="label">Data Protection</div>
+    </div>
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-users"></i></div>
+        <div class="value">Multi</div>
+        <div class="label">User Support</div>
+    </div>
+</div>
+
+<!-- Information Cards -->
+<div class="charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-info-circle"></i> How It Works</h3>
+        </div>
+        <p>Our system uses advanced machine learning algorithms to analyze patient data including:</p>
+        <ul style="margin-top: 15px; padding-left: 20px;">
+            <li>Age and demographic information</li>
+            <li>Income levels</li>
+            <li>Medical history</li>
+            <li>Appointment attendance</li>
+            <li>Medication adherence</li>
+        </ul>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-bullseye"></i> Why Use Our System</h3>
+        </div>
+        <p>Get accurate predictions to:</p>
+        <ul style="margin-top: 15px; padding-left: 20px;">
+            <li>Improve patient outcomes</li>
+            <li>Reduce missed appointments</li>
+            <li>Enhance medication compliance</li>
+            <li>Optimize healthcare resources</li>
+            <li>Make informed decisions</li>
+        </ul>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="card text-center mt-3">
+    <h2><i class="fas fa-rocket"></i> Get Started Today</h2>
+    <p class="mt-2">Create an account to start making predictions and view your history.</p>
+    <div class="actions mt-2" style="justify-content: center;">
+        <a href="/register" class="btn secondary"><i class="fas fa-user-plus"></i> Register</a>
+        <a href="/login" class="btn"><i class="fas fa-sign-in-alt"></i> Login</a>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+/* Inputs same style */
+.form-group input,
+.form-group select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Range slider layout */
+.range-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.range-wrapper input[type="range"] {
+    flex: 1;
+}
+
+.range-value {
+    min-width: 30px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* Sections */
+.section-title {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #333;
+}
+
+/* Button */
+.btn {
+    padding: 12px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #45a049;
+}
+
+/* Card */
+.card {
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+/* Result */
+.stats-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.stat-card {
+    flex: 1;
+    padding: 15px;
+    text-align: center;
+    border-radius: 8px;
+    background: #f2f2f2;
+}
+</style>
+
+<div class="card">
+
+    <!-- HEADER -->
+    <div class="card-header">
+        <h2>Patient Behavior Prediction System</h2>
+        <p>Enter patient details to predict behavior</p>
+    </div>
+
+    <form action="/result" method="post" class="form-container">
+
+        <!-- PATIENT INFO -->
+        <h3 class="section-title">Patient Information</h3>
+
+        <div class="form-group">
+            <label>Patient Name</label>
+            <input type="text" name="patient_name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" name="patient_number" required>
+        </div>
+
+        <div class="form-group">
+            <label>Address</label>
+            <input type="text" name="patient_address" required>
+        </div>
+
+        <!-- MEDICAL DETAILS -->
+        <h3 class="section-title">Medical Details</h3>
+
+        <div class="form-group">
+            <label>Disease</label>
+            <input type="text" name="patient_disease" required>
+        </div>
+
+        <!-- AGE -->
+        <div class="form-group">
+            <label>Age</label>
+            <div class="range-wrapper">
+                <input type="range" min="1" max="100" value="30"
+                       oninput="updateAge(this.value)">
+                <span id="age-value" class="range-value">30</span>
+            </div>
+            <input type="number" name="age" id="age-input" value="30" required>
+        </div>
+
+        <!-- MEDICAL HISTORY -->
+        <div class="form-group">
+            <label>Medical History (0–10)</label>
+            <div class="range-wrapper">
+                <input type="range" min="0" max="10" value="5"
+                       oninput="updateHistory(this.value)">
+                <span id="history-value" class="range-value">5</span>
+            </div>
+            <input type="number" name="history" id="history-input" value="5" required>
+        </div>
+
+        <!-- MISSED -->
+        <div class="form-group">
+            <label>Missed Appointments</label>
+            <div class="range-wrapper">
+                <input type="range" min="0" max="20" value="2"
+                       oninput="updateMissed(this.value)">
+                <span id="missed-value" class="range-value">2</span>
+            </div>
+            <input type="number" name="missed" id="missed-input" value="2" required>
+        </div>
+
+        <!-- ADHERENCE -->
+        <div class="form-group">
+            <label>Medication Adherence</label>
+            <select name="adherence" required>
+                <option value="1">High</option>
+                <option value="0">Low</option>
+            </select>
+        </div>
+
+        <!-- APPOINTMENT -->
+        <h3 class="section-title">Appointment Details</h3>
+
+        <div class="form-group">
+            <label>Appointment Date</label>
+            <input type="date" name="appointment_date" required>
+        </div>
+
+        <div class="form-group">
+            <label>Appointment Time</label>
+            <input type="time" name="appointment_time" required>
+        </div>
+
+        <!-- SUBMIT -->
+        <button type="submit" class="btn" onclick="validateForm()">Predict Behavior</button>
+
+    </form>
+</div>
+
+<script>
+function validateForm() {
+    const age = parseInt(document.getElementById('age-input').value);
+    const history = parseInt(document.getElementById('history-input').value);
+    const missed = parseInt(document.getElementById('missed-input').value);
+    const adherence = parseInt(document.querySelector('select[name="adherence"]').value);
+    
+    if (age < 1 || age > 120) return alert('Age must be 1-120');
+    if (history < 0 || history > 10) return alert('History must be 0-10');
+    if (missed < 0 || missed > 50) return alert('Missed appointments must be 0-50');
+    if (adherence !== 0 && adherence !== 1) return alert('Adherence must be 0 or 1');
+    
+    // Risk preview
+    const risk = missed * 0.4 + (1-adherence)*3;
+    if (risk > 3) {
+        if (!confirm(`High risk detected (score: ${risk.toFixed(1)}). Proceed?`)) return false;
+    }
+    
+    return true;
+}
+
+// Update risk preview live
+document.addEventListener('input', function() {
+    const age = parseInt(document.getElementById('age-input').value);
+    const missed = parseInt(document.getElementById('missed-input').value);
+    const adherenceSel = document.querySelector('select[name="adherence"]');
+    const adherence = parseInt(adherenceSel.value);
+    
+    let risk = missed * 0.4 + (1-adherence)*3;
+    if (age < 18 || age > 80) risk += 1;
+    
+    // Could add live risk indicator here
+});
+</script>
+
+<!-- RESULT -->
+<div class="card">
+    <h3>Prediction Result</h3>
+    <p>The system predicts patient behavior as:</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">Good Behavior</div>
+        <div class="stat-card">Poor Behavior</div>
+    </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+function updateAge(v){
+    document.getElementById('age-value').textContent = v;
+    document.getElementById('age-input').value = v;
+}
+
+function updateHistory(v){
+    document.getElementById('history-value').textContent = v;
+    document.getElementById('history-input').value = v;
+}
+
+function updateMissed(v){
+    document.getElementById('missed-value').textContent = v;
+    document.getElementById('missed-input').value = v;
+}
+</script>
+
+{% endblock %}

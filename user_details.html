@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- User Profile Card -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-user-circle"></i> My Profile</h2>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="icon"><i class="fas fa-user"></i></div>
+            <div class="label">Username</div>
+            <div class="value" style="font-size: 1.2rem;">{{ session.get('user') }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon"><i class="fas fa-database"></i></div>
+            <div class="label">Total Predictions</div>
+            <div class="value">{{ predictions|length }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Prediction History -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-history"></i> My Prediction History</h2>
+        <p>View all your past predictions</p>
+    </div>
+
+    {% if predictions %}
+    <!-- Filter -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search predictions..." onkeyup="filterTable()">
+        <select id="filterResult" onchange="filterTable()">
+            <option value="">All Results</option>
+            <option value="Good">Good Behavior</option>
+            <option value="Poor">Poor Behavior</option>
+        </select>
+        <button onclick="exportMyPredictions()" class="btn-sm"><i class="fas fa-download"></i> Export</button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table id="predictionTable">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-hashtag"></i> ID</th>
+                    <th><i class="fas fa-birthday-cake"></i> Age</th>
+                    <th><i class="fas fa-dollar-sign"></i> Income</th>
+                    <th><i class="fas fa-history"></i> History</th>
+                    <th><i class="fas fa-calendar-times"></i> Missed</th>
+                    <th><i class="fas fa-pills"></i> Adherence</th>
+                    <th><i class="fas fa-clipboard-check"></i> Result</th>
+                    <th><i class="fas fa-user"></i> Name</th>
+                    <th><i class="fas fa-id-card"></i> Number</th>
+                    <th><i class="fas fa-map-marker-alt"></i> Address</th>
+                    <th><i class="fas fa-notes-medical"></i> Disease</th>
+                    <th><i class="fas fa-clock"></i> Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td>{{ pred[0] }}</td>
+                    <td>{{ pred[1] }}</td>
+                    <td>${{ pred[2]|int }}</td>
+                    <td>{{ pred[3] }}</td>
+                    <td>{{ pred[4] }}</td>
+                    <td>{% if pred[5] == 1 %}High{% else %}Low{% endif %}</td>
+                    <td>
+                        {% if 'Good' in pred[6] %}
+                        <span class="result-good"><i class="fas fa-smile"></i> Good</span>
+                        {% else %}
+                        <span class="result-poor"><i class="fas fa-frown"></i> Poor</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if pred[7] %}{{ pred[7] }}{% else %}N/A{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div id="noResults" style="display: none; text-align: center; padding: 20px; color: #666;">
+        <i class="fas fa-search" style="font-size: 2rem;"></i>
+        <p>No matching predictions found</p>
+    </div>
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> You haven't made any predictions yet.
+    </div>
+    {% endif %}
+
+    <div class="actions mt-2">
+        <a href="/predict" class="btn"><i class="fas fa-plus"></i> New Prediction</a>
+        <a href="/charts" class="btn secondary"><i class="fas fa-chart-pie"></i> View Charts</a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+{% if predictions %}
+<div class="card mt-2">
+    <h3><i class="fas fa-chart-bar"></i> My Statistics</h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="icon" style="color: #27ae60;"><i class="fas fa-smile"></i></div>
+            <div class="label">Good Behavior</div>
+            <div class="value">{{ good_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon" style="color: #e74c3c;"><i class="fas fa-frown"></i></div>
+            <div class="label">Poor Behavior</div>
+            <div class="value">{{ poor_count }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon" style="color: #4a90e2;"><i class="fas fa-percentage"></i></div>
+            <div class="label">Success Rate</div>
+            <div class="value">{{ "%.1f"|format((good_count / (good_count + poor_count) * 100) if (good_count + poor_count) > 0 else 0) }}%</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    function filterTable() {
+        var searchInput = document.getElementById('searchInput').value.toLowerCase();
+        var filterSelect = document.getElementById('filterResult').value;
+        var table = document.getElementById('predictionTable');
+        var tr = table.getElementsByTagName('tr');
+        var visibleCount = 0;
+
+        for (var i = 1; i < tr.length; i++) {
+            var td = tr[i].getElementsByTagName('td');
+            var match = false;
+            var textContent = '';
+            
+            for (var j = 0; j < td.length; j++) {
+                textContent += td[j].textContent.toLowerCase() + ' ';
+            }
+
+            if (textContent.indexOf(searchInput) > -1) {
+                match = true;
+            }
+
+            if (filterSelect && td[6]) {
+                var resultText = td[6].textContent.toLowerCase();
+                if (resultText.indexOf(filterSelect.toLowerCase()) === -1) {
+                    match = false;
+                }
+            }
+
+            if (match) {
+                tr[i].style.display = '';
+                visibleCount++;
+            } else {
+                tr[i].style.display = 'none';
+            }
+        }
+
+        document.getElementById('noResults').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function exportMyPredictions() {
+        var table = document.getElementById('predictionTable');
+        var csv = [];
+        var rows = table.querySelectorAll('tr');
+        
+        for (var i = 0; i < rows.length; i++) {
+            var row = [];
+            var cols = rows[i].querySelectorAll('td, th');
+            for (var j = 0; j < cols.length; j++) {
+                row.push('"' + cols[j].innerText + '"');
+            }
+            csv.push(row.join(','));
+        }
+
+        var csvFile = new Blob([csv.join('\n')], {type: 'text/csv'});
+        var downloadLink = document.createElement('a');
+        downloadLink.download = 'my_predictions_' + new Date().toISOString().slice(0,10) + '.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = 'none';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+    }
+</script>
+
+{% endblock %}

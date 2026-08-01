@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Behavior System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Enhanced Navbar -->
+    <nav>
+        <div class="logo">
+            <i class="fas fa-heartbeat"></i> Patient Behavior System
+        </div>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/predict"><i class="fas fa-stethoscope"></i> Predict</a></li>
+            <li><a href="/charts"><i class="fas fa-chart-pie"></i> Charts</a></li>
+            {% if session.get('user') %}
+                <li><a href="/user_details"><i class="fas fa-user"></i> My History</a></li>
+                <li><a href="/admin"><i class="fas fa-cog"></i> Admin</a></li>
+                <li><span class="user-info"><i class="fas fa-user-circle"></i> {{ session.get('user') }}</span></li>
+                <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            {% else %}
+                <li><a href="/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                <li><a href="/register"><i class="fas fa-user-plus"></i> Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 20px; color: #666; margin-top: 50px;">
+        <p>&copy; 2026Patient Behavior Prediction System. Powered by AI/ML</p>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading-overlay" style="display: none;">
+        <div class="loader"></div>
+    </div>
+
+    <script>
+        // Show loading overlay on form submit
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                document.getElementById('loading').style.display = 'flex';
+            });
+        });
+
+        // Real-time validation for inputs
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < 0) this.value = 0;
+            });
+        });
+
+        // Add animation to cards
+        document.querySelectorAll('.card').forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('fade-in');
+        });
+    </script>
+</body>
+</html>

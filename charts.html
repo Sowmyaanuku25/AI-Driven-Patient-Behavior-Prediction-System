@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chart-pie"></i> Behavior Analytics</h2>
+        <p>Visual representation of patient behavior predictions</p>
+    </div>
+    
+    <!-- Stats Summary -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="icon" style="color: #27ae60;"><i class="fas fa-smile"></i></div>
+            <div class="value">{{ good }}</div>
+            <div class="label">Good Behavior</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon" style="color: #e74c3c;"><i class="fas fa-frown"></i></div>
+            <div class="value">{{ poor }}</div>
+            <div class="label">Poor Behavior</div>
+        </div>
+        <div class="stat-card">
+            <div class="icon" style="color: #4a90e2;"><i class="fas fa-chart-line"></i></div>
+            <div class="value">{{ good + poor }}</div>
+            <div class="label">Total Predictions</div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid">
+    <!-- Pie Chart -->
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-pie"></i> Behavior Distribution</h3>
+        <canvas id="pieChart"></canvas>
+    </div>
+    
+    <!-- Doughnut Chart -->
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-doughnut"></i> Proportion Analysis</h3>
+        <canvas id="doughnutChart"></canvas>
+    </div>
+    
+    <!-- Bar Chart -->
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-bar"></i> Comparison</h3>
+        <canvas id="barChart"></canvas>
+    </div>
+    
+    <!-- Horizontal Bar Chart -->
+    <div class="chart-card">
+        <h3><i class="fas fa-align-left"></i> Behavior Rating</h3>
+        <canvas id="horizontalBarChart"></canvas>
+    </div>
+</div>
+
+<!-- Real-time Update Button -->
+<div class="card mt-2">
+    <h3><i class="fas fa-sync"></i> Refresh Data</h3>
+    <p>Click below to fetch the latest prediction data</p>
+    <button onclick="refreshCharts()" class="btn mt-2">
+        <i class="fas fa-sync-alt"></i> Refresh Charts
+    </button>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Chart Data from Flask
+    var goodCount = {{ good }};
+    var poorCount = {{ poor }};
+    var total = goodCount + poorCount;
+    var goodPercent = total > 0 ? ((goodCount / total) * 100).toFixed(1) : 0;
+    var poorPercent = total > 0 ? ((poorCount / total) * 100).toFixed(1) : 0;
+
+    // Common legend options
+    var legendOptions = {
+        position: 'bottom',
+        labels: {
+            padding: 20,
+            font: { size: 14 }
+        }
+    };
+
+    var tooltipOptions = {
+        enabled: true
+    };
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Good Behavior', 'Poor Behavior'],
+            datasets: [{
+                data: [goodCount, poorCount],
+                backgroundColor: ['#27ae60', '#e74c3c'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: legendOptions,
+                tooltip: tooltipOptions,
+                title: {
+                    display: true,
+                    text: 'Total: ' + total + ' Predictions'
+                }
+            }
+        }
+    });
+
+    // Doughnut Chart
+    new Chart(document.getElementById('doughnutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Good Behavior', 'Poor Behavior'],
+            datasets: [{
+                data: [goodCount, poorCount],
+                backgroundColor: ['#50c878', '#f39c12'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '60%',
+            plugins: {
+                legend: legendOptions,
+                tooltip: tooltipOptions,
+                title: {
+                    display: true,
+                    text: 'Good: ' + goodPercent + '% | Poor: ' + poorPercent + '%'
+                }
+            }
+        }
+    });
+
+    // Bar Chart
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Good Behavior', 'Poor Behavior'],
+            datasets: [{
+                label: 'Number of Predictions',
+                data: [goodCount, poorCount],
+                backgroundColor: ['#27ae60', '#e74c3c'],
+                borderWidth: 0,
+                borderRadius: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: tooltipOptions
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+
+    // Horizontal Bar Chart
+    new Chart(document.getElementById('horizontalBarChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Good Behavior', 'Poor Behavior'],
+            datasets: [{
+                label: 'Percentage (%)',
+                data: [goodPercent, poorPercent],
+                backgroundColor: ['#27ae60', '#e74c3c'],
+                borderWidth: 0,
+                borderRadius: 10
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: tooltipOptions
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // Refresh Charts Function
+    function refreshCharts() {
+        location.reload();
+    }
+</script>
+
+{% endblock %}

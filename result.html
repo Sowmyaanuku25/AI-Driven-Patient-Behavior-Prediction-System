@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.confidence-bar {
+  width: 100%;
+  height: 20px;
+  background: #eee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.confidence-fill {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+.confidence-high { background: #4CAF50; }
+.confidence-medium { background: #FF9800; }
+.confidence-low { background: #f44336; }
+
+.risk-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+.risk-table th, .risk-table td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+.risk-flag-yes { 
+  background: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  display: inline-block;
+  border: 1px solid #f5c6cb;
+ }
+.risk-flag-no { 
+  background: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  display: inline-block;
+  border: 1px solid #c3e6cb;
+ }
+.status-good td:last-child::after {
+  content: ' ✅';
+  background: #d1ecf1;
+  color: #0c5460;
+  padding: 2px 6px;
+  border-radius: 10px;
+ }
+.status-bad td:last-child::after {
+  content: ' 🚨';
+  background: #f8d7da;
+  color: #721c24;
+  padding: 2px 6px;
+  border-radius: 10px;
+ }
+</style>
+
+<div class="result-container">
+    <div class="card">
+        <h2><i class="fas fa-clipboard-check"></i> Prediction Result</h2>
+        
+        <!-- <div class="result-value {% if 'Good' in result %}good{% else %}poor{% endif %}">
+            {% if 'Good' in result %}
+                <i class="fas fa-smile"></i> {{ result }}
+            {% else %}
+                <i class="fas fa-frown"></i> {{ result }}
+            {% endif %}
+        </div> -->
+
+        <!-- Confidence Score -->
+        <div style="margin: 20px 0;">
+            <h4><i class="fas fa-percentage"></i> Model Confidence: {{ "%.1f"|format(confidence*100) }}%</h4>
+            <div class="confidence-bar">
+                <div class="confidence-fill confidence-{% if confidence > 0.8 %}high{% elif confidence > 0.6 %}medium{% else %}low{% endif %}" 
+                     style="width: {{ confidence*100 }}"></div>
+            </div>
+        </div>
+
+        <!-- Input Data Behavior Summary -->
+        <div class="result-details">
+            <h3><i class="fas fa-chart-bar"></i> Input Data Behavior Analysis</h3>
+            
+            <table class="risk-table">
+                <tr><th>Input</th><th>Value</th><th>Status</th></tr>
+<tr class="{% if risk_flags.outlier_age %}status-bad{% else %}status-good{% endif %}"><td>Age</td><td>{{ age }}</td><td class="risk-flag-{% if risk_flags.outlier_age %}yes{% else %}no{% endif %}">{% if risk_flags.outlier_age %}⚠ Unusual Age{% else %}Normal Age{% endif %}</td></tr>
+                <tr><td>Medical History</td><td>{{ history }}</td><td>✅ Valid</td></tr>
+<tr class="{% if risk_flags.high_missed %}status-bad{% else %}status-good{% endif %}"><td>Missed Appointments</td><td>{{ missed }}</td><td class="risk-flag-{% if risk_flags.high_missed %}yes{% else %}no{% endif %}">{% if risk_flags.high_missed %}🚨 High Missed{% else %}✅ Low Missed{% endif %}</td></tr>
+<tr class="{% if risk_flags.low_adherence %}status-bad{% else %}status-good{% endif %}"><td>Medication Adherence</td><td>{% if adherence == 1 %}High{% else %}Low{% endif %}</td><td class="risk-flag-{% if risk_flags.low_adherence %}yes{% else %}no{% endif %}">{% if risk_flags.low_adherence %}🚨 Low Adherence{% else %}✅ High Adherence{% endif %}</td></tr>
+<tr class="{% if risk_flags.risk_score > 3 %}status-bad{% else %}status-good{% endif %}"><td><strong>Risk Score</strong></td><td>{{ "%.1f"|format(risk_flags.risk_score) }}</td><td class="risk-flag-{% if risk_flags.risk_score > 3 %}yes{% else %}no{% endif %}">{% if risk_flags.risk_score > 3 %}🚨 High Risk{% else %}✅ Low Risk{% endif %}</td></tr>
+            </table>
+        </div>
+
+        <!-- Prediction Explanation -->
+        <div class="alert {% if 'Poor' in result %}alert-error{% else %}alert-success{% endif %}">
+            <h4><i class="fas fa-info-circle"></i> Why this prediction?</h4>
+            <p>{{ explanation }}</p>
+        </div>
+
+        <!-- Patient Personal Details -->
+        <div class="patient-details mt-3">
+            <h4><i class="fas fa-user-md"></i> Patient Information</h4>
+            <div class="detail-item">
+                <span><i class="fas fa-user"></i> Name</span>
+                <span>{{ patient_name }}</span>
+            </div>
+            <div class="detail-item">
+                <span><i class="fas fa-id-card"></i> Number</span>
+                <span>{{ patient_number }}</span>
+            </div>
+            <div class="detail-item">
+                <span><i class="fas fa-map-marker-alt"></i> Address</span>
+                <span>{{ patient_address }}</span>
+            </div>
+            <div class="detail-item">
+                <span><i class="fas fa-notes-medical"></i> Disease</span>
+                <span>{{ patient_disease }}</span>
+            </div>
+        </div>
+
+        <div class="actions mt-2" style="justify-content: center;">
+            <a href="/predict" class="btn secondary"><i class="fas fa-redo"></i> New Prediction</a>
+            <a href="/" class="btn"><i class="fas fa-home"></i> Home</a>
+            {% if session.get('user') %}
+            <a href="/user_details" class="btn"><i class="fas fa-history"></i> My History</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Action Recommendations -->
+<div class="card mt-2">
+    <h3><i class="fas fa-lightbulb"></i> Action Recommendations</h3>
+    {% if 'Good' in result %}
+    <ul style="margin-top: 15px; padding-left: 20px;">
+        <li>✅ Continue current engagement strategies</li>
+        <li>📅 Schedule routine follow-ups</li>
+        <li>💬 Maintain communication</li>
+    </ul>
+    {% else %}
+    <ul style="margin-top: 15px; padding-left: 20px;">
+        {% if risk_flags.high_missed %}<li>📞 SMS appointment reminders</li>{% endif %}
+        {% if risk_flags.low_adherence %}<li>💊 Medication counseling</li>{% endif %}
+        {% if risk_flags.outlier_age %}<li>👨‍⚕️ Age-specific care plan</li>{% endif %}
+        <li>📋 Priority monitoring</li>
+    </ul>
+    {% endif %}
+</div>
+
+{% endblock %}
